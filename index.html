@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AUREN AI — Intelligent Assistant</title>
+<style>
+:root{
+ --bg:#030806;--panel:#07110d;--panel2:#0a1711;--line:rgba(35,224,137,.19);
+ --green:#00e887;--green2:#00b96b;--text:#f2fff8;--muted:#91a99c;
+ --glow:0 0 34px rgba(0,232,135,.13);--card:rgba(7,20,14,.88)
+}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 55% 38%,#062116 0%,#030806 52%,#020504 100%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,a{font:inherit}.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.sidebar{
+  background: linear-gradient(180deg,rgba(5,17,11,.98),rgba(3,10,7,.98));
+  border-right: 1px solid var(--line);
+  padding: 27px 18px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 100vh;
+  overflow-y: auto;
+overflow-x: hidden;
+  align-self: start;
+  z-index: 2;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 34px}.brand-mark{width:42px;height:42px;filter:drop-shadow(0 0 12px #00e887)}
+.brand-name{font-size:23px;font-weight:800;letter-spacing:1px}.brand-sub{font-size:11px;color:var(--muted);margin-top:3px}.online{width:9px;height:9px;border-radius:50%;background:var(--green);margin-left:auto;box-shadow:0 0 13px var(--green)}
+.section{font-size:10px;letter-spacing:2px;color:#688577;margin:12px 10px}
+.nav{display:flex;align-items:center;gap:14px;color:#b8cabe;text-decoration:none;padding:14px 15px;border:1px solid transparent;border-radius:15px;margin:3px 0;transition:.2s;font-size:14px}
+.nav .ico{width:21px;text-align:center;font-size:18px;color:#9ab5a6}.nav:hover,.nav.active{color:#fff;background:linear-gradient(100deg,rgba(0,232,135,.22),rgba(0,100,59,.10));border-color:rgba(0,232,135,.27);box-shadow:inset 3px 0 var(--green),var(--glow)}.nav.active .ico{color:var(--green)}
+.premium{margin-top:auto;border:1px solid rgba(0,232,135,.45);border-radius:18px;padding:17px;background:linear-gradient(125deg,rgba(0,232,135,.14),rgba(4,15,9,.9));box-shadow:var(--glow)}
+.premium b{color:var(--green);display:block;margin-bottom:5px}.premium small{color:var(--muted)}.profile{display:flex;align-items:center;gap:11px;padding:23px 8px 3px}.avatar{width:40px;height:40px;border:1px solid var(--green);border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--green)}.profile small{display:block;color:var(--muted);margin-top:4px;font-size:11px}
+main{min-width:0;padding:24px 30px 30px;position:relative;overflow:hidden}
+.topbar{height:57px;border:1px solid var(--line);background:rgba(5,15,10,.72);border-radius:18px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;backdrop-filter:blur(12px)}
+.mode{display:flex;align-items:center;gap:10px;color:#d8eee1;font-size:13px}.toggle{width:45px;height:25px;border-radius:30px;background:#087c4c;padding:3px;display:flex;justify-content:flex-end;cursor:pointer;border:0}.toggle span{width:19px;height:19px;border-radius:50%;background:white}
+.top-right{display:flex;gap:20px;align-items:center;color:#c6d9ce;font-size:13px}.top-right button{background:transparent;color:inherit;border:0;cursor:pointer}
+.content{max-width:1050px;margin:42px auto 0;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:25px;align-items:start}
+.hero{text-align:center;padding:35px 12px 0;min-width:0}.hero-logo{width:150px;height:145px;margin:0 auto 8px;position:relative;display:grid;place-items:center}
+.hero-logo svg{width:100%;height:100%;filter:drop-shadow(0 0 22px rgba(0,232,135,.45))}
+.hero h1{font-size:54px;letter-spacing:2px;margin:4px 0 8px;font-weight:800}.hero h1 span{color:var(--green);text-shadow:0 0 22px rgba(0,232,135,.45)}
+.tagline{font-size:18px;color:#c2d2c9;margin:0 0 33px}.tagline:before,.tagline:after{content:"";display:inline-block;width:50px;height:1px;background:linear-gradient(90deg,transparent,var(--green));vertical-align:middle;margin:0 15px}.tagline:after{transform:rotate(180deg)}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:13px;max-width:650px;margin:0 auto 28px}
+.quick button{height:65px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(120deg,rgba(10,29,19,.95),rgba(5,13,9,.95));color:#e7f8ee;cursor:pointer;display:flex;align-items:center;gap:14px;padding:0 22px;text-align:left;transition:.2s}
+.quick button:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:var(--glow)}.quick i{font-style:normal;font-size:25px;color:var(--green)}
+.chatbox{max-width:760px;margin:0 auto;border:1px solid rgba(0,232,135,.38);border-radius:22px;background:rgba(5,17,11,.9);padding:12px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.25),var(--glow)}
+.chatbox input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:15px;font-size:15px}.chatbox input::placeholder{color:#789486}
+.send{width:54px;height:48px;border:0;border-radius:15px;background:linear-gradient(135deg,#00ed91,#00a85f);color:#002b19;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 0 22px rgba(0,232,135,.25)}
+.footnote{font-size:11px;color:#688577;margin-top:16px}
+.rightcol{display:flex;flex-direction:column;gap:15px}
+.card{background:linear-gradient(145deg,rgba(8,25,16,.96),rgba(4,12,8,.96));border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 12px 35px rgba(0,0,0,.18)}
+.card h3{margin:0 0 14px;font-size:15px;display:flex;align-items:center;gap:10px}.card h3 span{color:var(--green);font-size:20px}
+.card p{font-size:13px;line-height:1.7;color:#b4c9bd;margin:0 0 14px}
+.features{list-style:none;margin:0;padding:0}.features li{font-size:12px;color:#c4d7cb;margin:12px 0;display:flex;gap:9px;align-items:center}.check{color:var(--green);font-size:16px}
+.premium-btn{width:100%;border:0;border-radius:13px;padding:13px;background:linear-gradient(110deg,#00e887,#008d53);color:#002d1b;font-weight:700;cursor:pointer;margin-top:7px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat strong{display:block;font-size:25px;color:#effff5}.stat small{color:var(--muted);font-size:11px}
+.quote{font-size:14px!important;font-style:italic;color:#e1f3e8!important;margin-bottom:4px!important}.quote-sign{font-size:30px;color:var(--green)}
+.response{
+  max-width:760px;
+  margin:14px auto 0;
+  padding:13px 16px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  color:#c8e6d5;
+  background:rgba(0,30,17,.6);
+  display:none;
+  font-size:13px;
+  text-align:left;
+  white-space:pre-wrap;
+  line-height:1.7;
+}
+@media(max-width:1000px){.content{grid-template-columns:1fr}.rightcol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding-top:10px}}
+@media(max-width:680px){.app{grid-template-columns:1fr}.sidebar{padding:13px;position:static;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:3px 5px 12px}.navwrap{display:flex;overflow:auto;gap:5px}.section,.premium,.profile{display:none}.nav{white-space:nowrap;padding:10px 12px;font-size:12px}.nav .ico{font-size:15px}main{padding:14px}.topbar{height:48px}.content{margin-top:22px}.hero-logo{width:105px;height:105px}.hero h1{font-size:38px}.tagline{font-size:14px}.tagline:before,.tagline:after{width:18px;margin:0 7px}.quick{gap:8px}.quick button{height:58px;padding:0 12px;font-size:12px}.quick i{font-size:20px}.rightcol{grid-template-columns:1fr}.chatbox input{font-size:13px;padding:10px}.send{width:45px;height:43px}}
+body.light{--bg:#eef8f2;--text:#10271b;--muted:#587365;--line:rgba(0,130,75,.2);background:radial-gradient(ellipse at 55% 38%,#d5f8e4 0%,#f1faf4 55%,#e8f5ed 100%);color:var(--text)}
+body.light .sidebar,body.light .topbar,body.light .card,body.light .chatbox{background:rgba(255,255,255,.9)}body.light .nav{color:#315442}body.light .hero h1{color:#10271b}body.light .tagline{color:#486958}body.light .quick button{background:#fff;color:#193c2a}body.light .card p,body.light .features li{color:#496957}body.light .chatbox input{color:#10271b}
+
+/* AUREN AI chat joylashuvi */
+#chat {
+  position: sticky;
+  bottom: 15px;
+  z-index: 10;
+  background: #06130d;
+}
+
+#response {
+  margin-bottom: 20px;
+}
+.new-chat {
+  flex-shrink: 0;
+  min-height: 42px;
+  white-space: nowrap;
+  overflow: visible;
+  margin: 12px 0;
+  padding: 12px 10px;
+}
+.chat-history {
+  padding: 8px 4px;
+  flex: 1;
+  min-height: 150px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">
+  <svg class="brand-mark" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M8 83 48 12q4-7 8 0l36 71H68L51 48 32 83H8Z" fill="#00E887"/><path d="m39 83 14-25 14 25H39Z" fill="#063B25"/><path d="m20 83 31-55 29 55" stroke="#8CFFC5" stroke-width="3" opacity=".7"/></svg>
+  <div><div class="brand-name">AUREN AI</div><div class="brand-sub">Intelligent Assistant</div></div><span class="online"></span>
+ </div>
+ <div class="section">ASOSIY</div>
+ <div class="navwrap">
+  <a class="nav active" href="#" data-label="Chat"><span class="ico">▣</span> Chat</a>
+  <a class="nav" href="#" data-label="Explore"><span class="ico">✦</span> Kashf etish</a>
+  <a class="nav" href="#" data-label="Library"><span class="ico">▤</span> Kutubxona</a>
+  <a class="nav" href="#" data-label="Settings"><span class="ico">⚙</span> Sozlamalar</a>
+ </div>
+ <div class="section" style="margin-top:25px">SHAXSIY</div>
+ <a class="nav" href="#" data-label="Premium"><span class="ico">♛</span> Premium</a>
+ <div class="premium"><b>✦ AUREN Premium</b><small>Yangi imkoniyatlarni kashf eting</small></div>
+ <div class="profile"><div class="avatar">A</div><div><b>Foydalanuvchi</b><small>● Onlayn</small></div></div>
+</aside>
+<main>
+ <header class="topbar"><div class="mode">✦ <span>Qorong‘i rejim</span><button class="toggle" id="theme"><span></span></button></div><div class="top-right"><span>◎ &nbsp; UZ</span><button title="To‘liq ekran" onclick="document.documentElement.requestFullscreen?.()">⛶</button></div></header>
+ <div class="content">
+  <section class="hero">
+   <div class="hero-logo"><svg viewBox="0 0 180 170" fill="none"><defs><linearGradient id="g" x1="30" y1="10" x2="140" y2="150"><stop stop-color="#9BFFD0"/><stop offset=".45" stop-color="#00E887"/><stop offset="1" stop-color="#008A50"/></linearGradient></defs><path d="M15 145 82 18q8-15 17 0l66 127h-43L91 76 57 145H15Z" fill="url(#g)"/><path d="m66 145 26-43 27 43H66Z" fill="#04170E"/><ellipse cx="92" cy="84" rx="83" ry="28" transform="rotate(-20 92 84)" stroke="#00E887" stroke-width="2.4" opacity=".85"/></svg></div>
+   <h1>AUREN <span>AI</span></h1><p class="tagline">Sizning fikringiz — bizning ilhomimiz</p>
+   <div class="quick">
+    <button data-prompt="Menga yangi g‘oya ber"><i>ϟ</i> Menga g‘oya bering <span style="margin-left:auto">→</span></button>
+    <button data-prompt="Menga biror mavzuni tushuntir"><i>♧</i> Mavzu tushuntiring <span style="margin-left:auto">→</span></button>
+    <button data-prompt="Menga kod yozishda yordam ber"><i>‹/›</i> Kod yozing <span style="margin-left:auto">→</span></button>
+    <button data-prompt="Menga foydali maslahat ber"><i>✧</i> Maslahat bering <span style="margin-left:auto">→</span></button>
+   </div>
+   <form class="chatbox" id="chat"><span style="font-size:22px;color:#8ca99a;padding-left:8px">⌁</span><input id="message" placeholder="Savolingizni yozing..." autocomplete="off"><button class="send" aria-label="Yuborish">➤</button></form>
+   <div class="response" id="response"></div>
+   <div class="footnote">AUREN AI &nbsp;•&nbsp; Har doim siz bilan</div>
+  </section>
+  <aside class="rightcol">
+   <div class="card"><h3><span>✦</span> AUREN AI haqida</h3><p>AUREN AI — kundalik vazifalaringizda yordam beruvchi aqlli yordamchi.</p><ul class="features"><li><span class="check">●</span> Tezkor yordam</li><li><span class="check">●</span> Ko‘p tilli qo‘llab-quvvatlash</li><li><span class="check">●</span> Qulay va sodda interfeys</li></ul><button class="premium-btn" onclick="showInfo('Premium imkoniyatlari keyingi bosqichda qo‘shiladi.')">♛ &nbsp; Premium haqida</button></div>
+   <div class="card"><h3><span>▥</span> Imkoniyatlar</h3><div class="stats"><div class="stat"><strong>AI</strong><small>Aqlli yordam</small></div><div class="stat"><strong>24/7</strong><small>Har doim tayyor</small></div></div></div>
+   <div class="card"><div class="quote-sign">“</div><p class="quote">Bilim — bu kuch.</p><p style="text-align:right;margin:0">— AUREN AI</p></div>
+  </aside>
+ </div>
+</main>
+</div>
+<script>
+const themeBtn = document.getElementById('theme');
+const chatForm = document.getElementById('chat');
+const input = document.getElementById('message');
+const responseBox = document.getElementById('response');
+const hero = document.querySelector('.hero');
+const sidebar = document.querySelector('.sidebar');
+
+let chats = JSON.parse(localStorage.getItem('auren_chats') || '[]');
+let activeChatId = null;
+
+const saveChats = () => {
+  localStorage.setItem('auren_chats', JSON.stringify(chats));
+};
+
+const style = document.createElement('style');
+style.textContent = `
+.hero { padding-bottom: 110px; }
+.hero-logo, .hero h1, .hero .tagline, .hero .quick, .hero .footnote {
+  transition: .2s;
+}
+.hero.chat-started .hero-logo,
+.hero.chat-started h1,
+.hero.chat-started .tagline,
+.hero.chat-started .quick,
+.hero.chat-started .footnote {
+  display: none;
+}
+#response {
+  display: none;
+  max-width: 760px;
+  margin: 25px auto;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
+.chat-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 18px 0;
+  text-align: left;
+}
+.chat-message.user { align-items: flex-end; }
+.chat-bubble {
+  max-width: 85%;
+  padding: 13px 17px;
+  border-radius: 16px;
+  background: rgba(0,232,135,.10);
+  border: 1px solid rgba(0,232,135,.2);
+  color: inherit;
+  white-space: pre-wrap;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.chat-message.user .chat-bubble {
+  background: #075c39;
+  color: white;
+}
+#chat {
+  position: fixed;
+  left: calc(260px + (100% - 260px) / 2);
+  transform: translateX(-50%);
+  bottom: 20px;
+  width: min(720px, calc(100% - 300px));
+  z-index: 100;
+  background: #06130d;
+}
+.chat-history {
+  padding: 8px 4px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chat-history button {
+  width: 100%;
+  display: block;
+  text-align: left;
+  padding: 11px 12px;
+  margin: 4px 0;
+  border: 0;
+  border-radius: 9px;
+  color: #c8e6d5;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.chat-history button:hover {
+  background: rgba(0,232,135,.12);
+}
+
+.chat-history button.selected {
+  background: rgba(0,232,135,.18);
+  border: 1px solid rgba(0,232,135,.2);
+}
+
+.new-chat {
+  width: 100%;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 11px 12px;
+  margin: 10px 0;
+  border: 1px solid rgba(0,232,135,.35);
+  border-radius: 10px;
+  color: #00e887;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+body.light #chat { background: white; }
+`;
+document.head.appendChild(style);
+
+// Theme
+themeBtn.addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  themeBtn.style.justifyContent =
+    document.body.classList.contains('light') ? 'flex-start' : 'flex-end';
+  document.querySelector('.mode span').textContent =
+    document.body.classList.contains('light')
+      ? 'Yorug‘ rejim'
+      : 'Qorong‘i rejim';
+});
+
+// Chat history panel
+const history = document.createElement('div');
+history.className = 'chat-history';
+
+const newChatBtn = document.createElement('button');
+newChatBtn.className = 'new-chat';
+newChatBtn.textContent = '+ Yangi chat';
+
+const section = sidebar.querySelector('.navwrap');
+section.after(newChatBtn);
+newChatBtn.after(history);
+function createChat() {
+  activeChatId = Date.now().toString();
+  chats.unshift({
+    id: activeChatId,
+    title: 'Yangi suhbat',
+    messages: []
+  });
+  saveChats();
+  renderHistory();
+  responseBox.innerHTML = '';
+  responseBox.style.display = 'none';
+  hero.classList.remove('chat-started');
+  input.focus();
+}
+
+function renderHistory() {
+  history.innerHTML = '';
+
+  chats.forEach(chat => {
+    const btn = document.createElement('button');
+    btn.textContent = chat.title;
+    btn.className = chat.id === activeChatId ? 'selected' : '';
+
+    btn.addEventListener('click', () => {
+      activeChatId = chat.id;
+      renderMessages();
+      renderHistory();
+    });
+
+    history.appendChild(btn);
+  });
+}
+
+function addMessage(role, text) {
+  const message = document.createElement('div');
+  message.className = 'chat-message ' + role;
+
+  const bubble = document.createElement('div');
+  bubble.className = 'chat-bubble';
+  bubble.textContent = text;
+
+  message.appendChild(bubble);
+  responseBox.appendChild(message);
+
+  return bubble;
+}
+
+function renderMessages() {
+  const chat = chats.find(c => c.id === activeChatId);
+  responseBox.innerHTML = '';
+
+  if (!chat) {
+    responseBox.style.display = 'none';
+    hero.classList.remove('chat-started');
+    return;
+  }
+
+  responseBox.style.display = chat.messages.length ? 'block' : 'none';
+  hero.classList.toggle('chat-started', chat.messages.length > 0);
+
+  chat.messages.forEach(m => addMessage(m.role, m.text));
+}
+
+function showInfo(text) {
+  if (!activeChatId) createChat();
+
+  const chat = chats.find(c => c.id === activeChatId);
+  chat.messages.push({ role: 'assistant', text });
+  saveChats();
+  renderMessages();
+}
+
+// New chat
+newChatBtn.addEventListener('click', createChat);
+
+// Quick prompts
+document.querySelectorAll('[data-prompt]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    input.value = btn.dataset.prompt;
+    input.focus();
+  });
+});
+
+// Navigation
+document.querySelectorAll('.nav').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('.nav')
+      .forEach(n => n.classList.remove('active'));
+    a.classList.add('active');
+  });
+});
+
+// Send message
+chatForm.addEventListener('submit', async e => {
+  e.preventDefault();
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  if (!activeChatId) createChat();
+
+  const chat = chats.find(c => c.id === activeChatId);
+
+  chat.messages.push({ role: 'user', text: message });
+
+  if (chat.title === 'Yangi suhbat') {
+    chat.title = message.slice(0, 28);
+  }
+
+  input.value = '';
+  input.disabled = true;
+  chatForm.querySelector('.send').disabled = true;
+
+  saveChats();
+  renderMessages();
+  renderHistory();
+
+  const loading = addMessage('assistant', 'AUREN AI javob tayyorlamoqda...');
+
+  try {
+    const result = await fetch('http://localhost:3000/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message })
+    });
+
+    const data = await result.json();
+
+    if (!result.ok) throw new Error(data.error || 'Server xatosi');
+
+    const answer = data.reply || 'AI javob qaytarmadi.';
+    loading.textContent = answer;
+
+    chat.messages.push({ role: 'assistant', text: answer });
+    saveChats();
+
+  } catch (error) {
+    loading.textContent = 'Xatolik: ' + error.message;
+    chat.messages.push({
+      role: 'assistant',
+      text: 'Xatolik: ' + error.message
+    });
+    saveChats();
+
+  } finally {
+    input.disabled = false;
+    chatForm.querySelector('.send').disabled = false;
+    input.focus();
+  }
+});
+
+// Restore saved conversations
+if (chats.length) {
+  activeChatId = chats[0].id;
+  renderMessages();
+}
+renderHistory();
+</script>
+</body>
+</html>
